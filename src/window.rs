@@ -9,7 +9,12 @@ use {
             window::{ContextSettings, Event, Style},
         },
     },
-    std::{collections::HashMap, sync::Arc, time::Duration},
+    std::{
+        collections::HashMap,
+        path::PathBuf,
+        sync::Arc,
+        time::{Duration, SystemTime},
+    },
 };
 
 pub struct FileChooserWin {
@@ -18,6 +23,13 @@ pub struct FileChooserWin {
     sf_egui: SfEgui,
     app_unique_id: Option<String>,
     pub sender: tokio::sync::mpsc::Sender<(u32, HashMap<String, zbus::Variant<'static>>)>,
+    meta_info: Option<MetaInfo>,
+}
+
+struct MetaInfo {
+    /// If different than file dialog highlighted, we update the meta
+    for_path: PathBuf,
+    meta: std::io::Result<std::fs::Metadata>,
 }
 
 fn apply_froggy_style(ctx: &egui::Context) {
@@ -78,14 +90,14 @@ pub fn spawn_window(
     font_provider: Arc<dyn egui::FontProvider>,
 ) {
     let mut win = RenderWindow::new(
-        (640, 412),
+        (800, 412),
         &req.title,
         Style::TITLEBAR,
         &ContextSettings::default(),
     )
     .unwrap();
     win.set_vertical_sync_enabled(true);
-    let mut dialog = FileDialog::new();
+    let mut dialog = FileDialog::new().default_size(egui::vec2(800.0, 412.0));
     if let Some(id) = &req.app_unique_id
         && let Some(storage) = frog_cfg.per_app_file_dia_storage.get(id)
     {
@@ -158,6 +170,7 @@ pub fn spawn_window(
         sf_egui,
         app_unique_id: req.app_unique_id,
         sender: req.sender,
+        meta_info: None,
     });
 }
 
@@ -175,7 +188,56 @@ pub fn update_windows(windows: &mut Vec<FileChooserWin>, cfg: &mut crate::Config
         let di = win
             .sf_egui
             .run(&mut win.win, |_rw, ui| {
-                win.dialog.update(ui);
+                win.dialog.update_with_right_panel_ui(ui, &mut |ui, dia| {
+                    ui.set_min_width(200.0);
+                    if let Some(en) = dia.selected_entry() {
+                        match &mut win.meta_info {
+                            Some(info) => 'block: {
+                                if info.for_path != en.as_path() {
+                                    win.meta_info = Some(MetaInfo {
+                                        for_path: en.to_path_buf(),
+                                        meta: std::fs::metadata(en.as_path()),
+                                    });
+                                    break 'block;
+                                }
+                                match &info.meta {
+                                    Ok(meta) => {
+                                        if let Some(parent) = info.for_path.parent() {
+                                            ui.small(parent.to_string_lossy());
+                                        }
+                                        if let Some(file_name) = info.for_path.file_name() {
+                                            ui.strong(file_name.to_string_lossy());
+                                        }
+                                        if meta.is_file() {
+                                            ui.label("Regular file");
+                                        }
+                                        if meta.is_dir() {
+                                            ui.label("Directory");
+                                        }
+                                        if let Ok(systime) = meta.created() {
+                                            human_time_label(ui, systime, "Created");
+                                        }
+                                        if let Ok(systime) = meta.accessed() {
+                                            human_time_label(ui, systime, "Accessed");
+                                        }
+                                        if let Ok(systime) = meta.modified() {
+                                            human_time_label(ui, systime, "Modified");
+                                        }
+                                    }
+                                    Err(e) => {
+                                        ui.colored_label(egui::Color32::DARK_RED, e.to_string());
+                                    }
+                                }
+                            }
+                            None => {
+                                win.meta_info = Some(MetaInfo {
+                                    for_path: en.to_path_buf(),
+                                    meta: std::fs::metadata(en.as_path()),
+                                });
+                            }
+                        }
+                    }
+                });
                 if *win.dialog.state() == DialogState::Cancelled {
                     win.sender
                         .blocking_send(dbus::RePayload::UserCancel.into_zvariant())
@@ -205,5 +267,18 @@ pub fn update_windows(windows: &mut Vec<FileChooserWin>, cfg: &mut crate::Config
     });
     if !any {
         std::thread::sleep(Duration::from_millis(250));
+    }
+}
+
+fn human_time_label(ui: &mut egui::Ui, systime: SystemTime, prefix: &str) {
+    let result = try {
+        let date_time = jiff::ZonedDateTime::try_from(systime)?;
+        ui.label(format!(
+            "{prefix}: {}",
+            jiff::fmt::strtime::format("%A, %B %d, %Y at %-I:%M%P %Z", &date_time)?
+        ));
+    };
+    if let Err(e) = result {
+        ui.colored_label(egui::Color32::DARK_RED, e.to_string());
     }
 }

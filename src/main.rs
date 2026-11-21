@@ -1,3 +1,4 @@
+#![feature(try_blocks)]
 #![forbid(unsafe_code)]
 #![warn(clippy::pedantic, clippy::nursery)]
 
