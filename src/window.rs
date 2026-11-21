@@ -24,6 +24,8 @@ pub struct FileChooserWin {
     app_unique_id: Option<String>,
     pub sender: tokio::sync::mpsc::Sender<(u32, HashMap<String, zbus::Variant<'static>>)>,
     meta_info: Option<MetaInfo>,
+    paths_string: String,
+    paths_error_label: String,
 }
 
 struct MetaInfo {
@@ -171,6 +173,8 @@ pub fn spawn_window(
         app_unique_id: req.app_unique_id,
         sender: req.sender,
         meta_info: None,
+        paths_string: String::new(),
+        paths_error_label: String::new(),
     });
 }
 
@@ -236,6 +240,29 @@ pub fn update_windows(windows: &mut Vec<FileChooserWin>, cfg: &mut crate::Config
                                 });
                             }
                         }
+                        ui.separator();
+                    }
+                    ui.text_edit_multiline(&mut win.paths_string);
+                    if ui.button("Open absolute").clicked() {
+                        let mut files = Vec::new();
+                        win.paths_error_label.clear();
+                        for token in win.paths_string.split_whitespace() {
+                            let path = PathBuf::from(token);
+                            if path.exists() {
+                                files.push(path);
+                            } else {
+                                win.paths_error_label = format!("{} doesn't exist", path.display());
+                            }
+                        }
+                        if win.paths_error_label.is_empty() {
+                            win.sender
+                                .blocking_send(dbus::RePayload::PickedFiles(files).into_zvariant())
+                                .unwrap();
+                            retain = false;
+                        }
+                    }
+                    if !win.paths_error_label.is_empty() {
+                        ui.colored_label(egui::Color32::DARK_RED, &win.paths_error_label);
                     }
                 });
                 if *win.dialog.state() == DialogState::Cancelled {
