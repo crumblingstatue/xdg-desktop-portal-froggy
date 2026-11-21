@@ -152,7 +152,7 @@ pub fn spawn_window(
             if req.dir {
                 dialog.pick_directory();
             } else {
-                dialog.pick_file();
+                dialog.pick_multiple();
             }
         }
         dbus::Mode::Save => {
@@ -271,9 +271,9 @@ pub fn update_windows(windows: &mut Vec<FileChooserWin>, cfg: &mut crate::Config
                         .unwrap();
                     retain = false;
                 }
-                if let Some(picked) = win.dialog.take_picked() {
+                if let Some(picked) = win.dialog.take_picked_multiple() {
                     win.sender
-                        .blocking_send(dbus::RePayload::PickedFiles(vec![picked]).into_zvariant())
+                        .blocking_send(dbus::RePayload::PickedFiles(picked).into_zvariant())
                         .unwrap();
                     retain = false;
                 }
