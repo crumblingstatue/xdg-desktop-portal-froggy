@@ -243,7 +243,7 @@ pub fn update_windows(windows: &mut Vec<FileChooserWin>, cfg: &mut crate::Config
                         ui.separator();
                     }
                     ui.text_edit_multiline(&mut win.paths_string);
-                    if ui.button("Open absolute").clicked() {
+                    if ui.button("Open absolute paths").clicked() {
                         let mut files = Vec::new();
                         win.paths_error_label.clear();
                         for token in win.paths_string.split_whitespace() {
