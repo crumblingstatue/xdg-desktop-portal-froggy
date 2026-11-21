@@ -33,6 +33,7 @@ pub struct Req {
     pub suggested_save_name: String,
     pub app_unique_id: Option<String>,
     pub sender: tokio::sync::mpsc::Sender<(u32, HashMap<String, zbus::Variant<'static>>)>,
+    pub multiple: bool,
 }
 
 #[derive(Debug)]
@@ -135,6 +136,9 @@ impl FilePortal {
             let wm_class = get_wm_class(id).unwrap();
             write!(app_unique_id.get_or_insert_default(), "class:{wm_class};").unwrap();
         }
+        let multiple = options
+            .get("multiple")
+            .map_or(false, |var| var.try_into().unwrap());
         self.sender
             .send(Req {
                 title: title.to_owned(),
@@ -144,6 +148,7 @@ impl FilePortal {
                 suggested_save_name,
                 app_unique_id,
                 sender: send,
+                multiple,
             })
             .unwrap();
         Ok(recv.recv().await.unwrap())

@@ -149,10 +149,12 @@ pub fn spawn_window(
     }
     match req.mode {
         dbus::Mode::Open => {
-            if req.dir {
+            if req.multiple {
+                dialog.pick_multiple();
+            } else if req.dir {
                 dialog.pick_directory();
             } else {
-                dialog.pick_multiple();
+                dialog.pick_file();
             }
         }
         dbus::Mode::Save => {
@@ -271,9 +273,15 @@ pub fn update_windows(windows: &mut Vec<FileChooserWin>, cfg: &mut crate::Config
                         .unwrap();
                     retain = false;
                 }
+                // For some reason `picked_multiple` only works if dialog is in multi mode
                 if let Some(picked) = win.dialog.take_picked_multiple() {
                     win.sender
                         .blocking_send(dbus::RePayload::PickedFiles(picked).into_zvariant())
+                        .unwrap();
+                    retain = false;
+                } else if let Some(picked) = win.dialog.take_picked() {
+                    win.sender
+                        .blocking_send(dbus::RePayload::PickedFiles(vec![picked]).into_zvariant())
                         .unwrap();
                     retain = false;
                 }
