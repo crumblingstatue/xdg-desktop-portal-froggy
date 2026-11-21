@@ -112,7 +112,7 @@ pub fn spawn_window(
                 });
                 let file_filt = FileFilter {
                     id: egui::Id::unique(&filt.name),
-                    name: filt.name.clone(),
+                    name: filt.name,
                     filter,
                 };
                 cfg.file_filters.push(file_filt);
@@ -149,7 +149,7 @@ pub fn spawn_window(
         }
     }
 
-    let sf_egui = SfEgui::new(&win);
+    let sf_egui = SfEgui::default();
     sf_egui.context().add_font_provider(font_provider);
     apply_froggy_style(sf_egui.context());
     windows.push(FileChooserWin {

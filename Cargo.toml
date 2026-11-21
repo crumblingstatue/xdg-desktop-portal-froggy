@@ -10,7 +10,7 @@ egui-sf2g.git = "https://github.com/crumblingstatue/egui-sf2g.git"
 egui-file-dialog.git = "https://github.com/mukilan/egui-file-dialog.git"
 egui-file-dialog.rev = "ba313e380d415cc2e26741b2a92fe4fa466679d6"
 egui_system_font_frog.git = "https://github.com/crumblingstatue/egui_system_font_frog.git"
-zbus = "6.2"
+zbus = "6.5"
 dirs = "7.0.0"
 serde.version = "1"
 serde.features = ["derive"]
@@ -18,7 +18,7 @@ ron = "0.12"
 glob = "0.3"
 tokio.version = "1.54.1"
 tokio.features = ["rt-multi-thread", "sync"]
-x11rb = "0.13"
+x11rb = "0.14"
 
 [profile.release]
 codegen-units = 1
