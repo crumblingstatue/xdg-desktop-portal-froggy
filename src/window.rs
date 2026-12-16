@@ -107,6 +107,7 @@ pub fn spawn_window(
     }
     let cfg = dialog.config_mut();
     cfg.title_bar = false;
+    cfg.resizable = false;
     cfg.fixed_pos = Some(egui::pos2(0., 0.));
     cfg.as_modal = false;
     for filt in req.filters.drain(..) {
@@ -210,7 +211,9 @@ pub fn update_windows(windows: &mut Vec<FileChooserWin>, cfg: &mut crate::Config
         }
         let di = win
             .sf_egui
-            .run(&mut win.win, |_rw, ui| {
+            .run(&mut win.win, |rw, ui| {
+                let win_size = rw.size();
+                win.dialog.config_mut().min_size = egui::vec2(win_size.x as f32, win_size.y as f32);
                 win.dialog.update_with_right_panel_ui(ui, &mut |ui, dia| {
                     ui.set_min_width(200.0);
                     if let Some(en) = dia.selected_entry() {
