@@ -5,9 +5,10 @@ edition = "2024"
 license = "MIT OR Apache-2.0"
 
 [dependencies]
-egui-sf2g.git = "https://github.com/crumblingstatue/egui-sf2g.git"
-egui-file-dialog.git = "https://github.com/mukilan/egui-file-dialog.git"
-egui-file-dialog.rev = "ba313e380d415cc2e26741b2a92fe4fa466679d6"
+egui-sf2g = "0.11"
+egui-file-dialog.version = "0.17"
+egui-file-dialog.default-features = false
+egui-file-dialog.features = ["serde"]
 egui_system_font_frog.git = "https://github.com/crumblingstatue/egui_system_font_frog.git"
 zbus = "6.5"
 dirs = "7.0.0"
@@ -19,6 +20,11 @@ tokio.version = "1.54.1"
 tokio.features = ["rt-multi-thread", "sync"]
 x11rb = "0.14"
 jiff = "1.0"
+
+[profile.dev]
+codegen-units = 1
+panic = "abort"
+debug = "line-tables-only"
 
 [profile.release]
 codegen-units = 1
