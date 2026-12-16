@@ -258,13 +258,13 @@ pub fn update_windows(windows: &mut Vec<FileChooserWin>, cfg: &mut crate::Config
                                             ui.label("Directory");
                                         }
                                         if let Ok(systime) = meta.created() {
-                                            human_time_label(ui, systime, "Created");
+                                            human_time_label(ui, systime, "Create");
                                         }
                                         if let Ok(systime) = meta.accessed() {
-                                            human_time_label(ui, systime, "Accessed");
+                                            human_time_label(ui, systime, "Access");
                                         }
                                         if let Ok(systime) = meta.modified() {
-                                            human_time_label(ui, systime, "Modified");
+                                            human_time_label(ui, systime, "Modify");
                                         }
                                     }
                                     Err(e) => {
@@ -346,9 +346,9 @@ pub fn update_windows(windows: &mut Vec<FileChooserWin>, cfg: &mut crate::Config
 fn human_time_label(ui: &mut egui::Ui, systime: SystemTime, prefix: &str) {
     let result = try {
         let date_time = jiff::ZonedDateTime::try_from(systime)?;
-        ui.label(format!(
+        ui.small(format!(
             "{prefix}: {}",
-            jiff::fmt::strtime::format("%A, %B %d, %Y at %-I:%M%P %Z", &date_time)?
+            jiff::fmt::strtime::format("%a, %b %d, %Y at %-I:%M%P", &date_time)?
         ));
     };
     if let Err(e) = result {
