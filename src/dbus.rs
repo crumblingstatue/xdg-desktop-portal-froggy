@@ -151,7 +151,9 @@ impl FilePortal {
                 multiple,
             })
             .unwrap();
-        Ok(recv.recv().await.unwrap())
+        recv.recv()
+            .await
+            .map_or_else(|| Ok(RePayload::UserCancel.into_zvariant()), Ok)
     }
 }
 
