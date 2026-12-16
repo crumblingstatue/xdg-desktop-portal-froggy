@@ -35,36 +35,36 @@ struct MetaInfo {
 }
 
 fn apply_froggy_style(ctx: &egui::Context) {
-    const fn c(r: u8, g: u8, b: u8) -> egui::Color32 {
+    const fn rgb(r: u8, g: u8, b: u8) -> egui::Color32 {
         egui::Color32::from_rgb(r, g, b)
     }
     ctx.global_style_mut(|style| {
         let vis = &mut style.visuals;
-        vis.panel_fill = c(123, 170, 0);
-        vis.window_fill = c(123, 170, 0);
-        vis.window_stroke.color = c(180, 233, 0);
+        vis.panel_fill = rgb(123, 170, 0);
+        vis.window_fill = rgb(123, 170, 0);
+        vis.window_stroke.color = rgb(180, 233, 0);
         // Things like...
         // Text edit bg
-        vis.extreme_bg_color = c(45, 97, 21);
+        vis.extreme_bg_color = rgb(45, 97, 21);
         // Check box bg
-        vis.widgets.inactive.bg_fill = c(145, 147, 0);
+        vis.widgets.inactive.bg_fill = rgb(145, 147, 0);
         // Button fill
-        vis.widgets.inactive.weak_bg_fill = c(154, 193, 0);
+        vis.widgets.inactive.weak_bg_fill = rgb(154, 193, 0);
         // Button text
-        vis.widgets.inactive.fg_stroke.color = c(206, 255, 103);
+        vis.widgets.inactive.fg_stroke.color = rgb(206, 255, 103);
         // Hovered selectable label bg
-        vis.widgets.hovered.weak_bg_fill = c(73, 126, 0);
+        vis.widgets.hovered.weak_bg_fill = rgb(73, 126, 0);
         // Hovered selectable label stroke
-        vis.widgets.hovered.bg_stroke.color = c(187, 242, 58);
+        vis.widgets.hovered.bg_stroke.color = rgb(187, 242, 58);
         // Separator
-        vis.widgets.noninteractive.bg_stroke.color = c(173, 214, 0);
+        vis.widgets.noninteractive.bg_stroke.color = rgb(173, 214, 0);
         // Noninteractive label text
-        vis.widgets.noninteractive.fg_stroke.color = c(220, 255, 0);
+        vis.widgets.noninteractive.fg_stroke.color = rgb(220, 255, 0);
         // Clicked selecable label bg
-        vis.widgets.active.weak_bg_fill = c(74, 178, 136);
+        vis.widgets.active.weak_bg_fill = rgb(74, 178, 136);
         // Selected label
-        vis.selection.bg_fill = c(186, 216, 0);
-        vis.selection.stroke.color = c(255, 255, 255);
+        vis.selection.bg_fill = rgb(186, 216, 0);
+        vis.selection.stroke.color = rgb(255, 255, 255);
     });
 }
 
