@@ -110,6 +110,10 @@ pub fn spawn_window(
     cfg.resizable = false;
     cfg.fixed_pos = Some(egui::pos2(0., 0.));
     cfg.as_modal = false;
+    cfg.default_folder_icon = "📁".into();
+    cfg.labels.open_button = "📂 Open".into();
+    cfg.default_file_icon = "📄".into();
+    cfg.device_icon = "💽".into();
     for filt in req.filters.drain(..) {
         match req.mode {
             dbus::Mode::Open => {
