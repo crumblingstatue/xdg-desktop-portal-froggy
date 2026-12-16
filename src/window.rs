@@ -167,6 +167,19 @@ pub fn spawn_window(
 
     let sf_egui = SfEgui::default();
     sf_egui.context().add_font_provider(font_provider);
+    // Ensure certain glyph fallbacks are resolved first
+    sf_egui.context().fonts_mut(|fonts| {
+        fonts.layout_no_wrap(
+            "aA1❤️".into(),
+            egui::FontId::proportional(1.0),
+            egui::Color32::WHITE,
+        );
+        fonts.layout_no_wrap(
+            "aA1❤️".into(),
+            egui::FontId::monospace(1.0),
+            egui::Color32::WHITE,
+        );
+    });
     apply_froggy_style(sf_egui.context());
     windows.push(FileChooserWin {
         dialog,
