@@ -5,7 +5,7 @@ use {
         SfEgui, egui,
         sf2g::{
             cpp::FBox,
-            graphics::RenderWindow,
+            graphics::{Color, FloatRect, RenderTarget as _, RenderWindow, View},
             window::{ContextSettings, Event, Style},
         },
     },
@@ -94,7 +94,7 @@ pub fn spawn_window(
     let mut win = RenderWindow::new(
         (800, 412),
         &req.title,
-        Style::TITLEBAR,
+        Style::DEFAULT,
         &ContextSettings::default(),
     )
     .unwrap();
@@ -108,7 +108,6 @@ pub fn spawn_window(
     let cfg = dialog.config_mut();
     cfg.title_bar = false;
     cfg.fixed_pos = Some(egui::pos2(0., 0.));
-    cfg.resizable = false;
     cfg.as_modal = false;
     for filt in req.filters.drain(..) {
         match req.mode {
@@ -199,6 +198,11 @@ pub fn update_windows(windows: &mut Vec<FileChooserWin>, cfg: &mut crate::Config
         let mut retain = true;
         any = true;
         while let Some(ev) = win.win.poll_event() {
+            if let Event::Resized { width, height } = ev {
+                win.win.set_view(
+                    &View::from_rect(FloatRect::new(0., 0., width as f32, height as f32)).unwrap(),
+                );
+            }
             if ev == Event::Closed {
                 retain = false;
             }
@@ -300,6 +304,7 @@ pub fn update_windows(windows: &mut Vec<FileChooserWin>, cfg: &mut crate::Config
                 }
             })
             .unwrap();
+        win.win.clear(Color::BLACK);
         win.sf_egui.draw(di, &mut win.win, None);
         win.win.display();
         if !retain {
