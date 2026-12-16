@@ -114,6 +114,10 @@ pub fn spawn_window(
     cfg.labels.open_button = "📂 Open".into();
     cfg.default_file_icon = "📄".into();
     cfg.device_icon = "💽".into();
+    cfg.forward_icon = "➡️".into();
+    cfg.back_icon = "⬅️".into();
+    cfg.new_folder_icon = "✨".into();
+    cfg.parent_directory_icon = "⬆️".into();
     for filt in req.filters.drain(..) {
         match req.mode {
             dbus::Mode::Open => {
