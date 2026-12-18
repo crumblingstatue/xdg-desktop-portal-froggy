@@ -9,6 +9,7 @@ use {
             window::{ContextSettings, Event, Style},
         },
     },
+    sf2g_xt::graphics::RenderWindowExt as _,
     std::{
         collections::HashMap,
         path::PathBuf,
@@ -108,6 +109,7 @@ pub fn spawn_window(
     )
     .unwrap();
     win.set_vertical_sync_enabled(true);
+    win.center();
     let mut dialog = FileDialog::new().default_size(egui::vec2(800.0, 412.0));
     if let Some(id) = &req.app_unique_id
         && let Some(storage) = frog_cfg.per_app_file_dia_storage.get(id)
