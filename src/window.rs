@@ -13,7 +13,8 @@ use {
     std::{
         collections::HashMap,
         os::unix::fs::MetadataExt,
-        path::PathBuf,
+        path::{Path, PathBuf},
+        process::Command,
         sync::Arc,
         time::{Duration, SystemTime},
     },
@@ -34,6 +35,7 @@ struct MetaInfo {
     /// If different than file dialog highlighted, we update the meta
     for_path: PathBuf,
     meta: std::io::Result<std::fs::Metadata>,
+    mime_string: String,
 }
 
 fn apply_froggy_style(ctx: &egui::Context) {
@@ -243,6 +245,7 @@ pub fn update_windows(windows: &mut Vec<FileChooserWin>, cfg: &mut crate::Config
                                     win.meta_info = Some(MetaInfo {
                                         for_path: en.to_path_buf(),
                                         meta: std::fs::metadata(en.as_path()),
+                                        mime_string: mime_of_path(en.as_path()),
                                     });
                                     break 'block;
                                 }
@@ -255,7 +258,7 @@ pub fn update_windows(windows: &mut Vec<FileChooserWin>, cfg: &mut crate::Config
                                             ui.strong(file_name.to_string_lossy());
                                         }
                                         if meta.is_file() {
-                                            ui.label("Regular file");
+                                            ui.label(&info.mime_string);
                                             ui.label(human_bytes::human_bytes(meta.size() as f64));
                                         }
                                         if meta.is_dir() {
@@ -280,6 +283,7 @@ pub fn update_windows(windows: &mut Vec<FileChooserWin>, cfg: &mut crate::Config
                                 win.meta_info = Some(MetaInfo {
                                     for_path: en.to_path_buf(),
                                     meta: std::fs::metadata(en.as_path()),
+                                    mime_string: mime_of_path(en.as_path()),
                                 });
                             }
                         }
@@ -357,5 +361,21 @@ fn human_time_label(ui: &mut egui::Ui, systime: SystemTime, prefix: &str) {
     };
     if let Err(e) = result {
         ui.colored_label(egui::Color32::DARK_RED, e.to_string());
+    }
+}
+
+fn mime_of_path(path: &Path) -> String {
+    let mut cmd = Command::new("xdg-mime");
+    cmd.args(["query", "filetype"]).arg(path);
+    match cmd.output() {
+        Ok(out) => {
+            // Remove trailing newlines
+            let mut stdout = out.stdout;
+            while stdout.last() == Some(&b'\n') {
+                stdout.pop();
+            }
+            String::from_utf8_lossy_owned(stdout)
+        }
+        Err(e) => format!("Error: {e}"),
     }
 }
