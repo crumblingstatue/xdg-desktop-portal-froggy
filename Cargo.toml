@@ -21,6 +21,7 @@ tokio.version = "1.54.1"
 tokio.features = ["rt-multi-thread", "sync"]
 x11rb = "0.14"
 jiff = "1.0"
+human_bytes = "0.4.3"
 
 [profile.dev]
 codegen-units = 1

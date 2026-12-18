@@ -12,6 +12,7 @@ use {
     sf2g_xt::graphics::RenderWindowExt as _,
     std::{
         collections::HashMap,
+        os::unix::fs::MetadataExt,
         path::PathBuf,
         sync::Arc,
         time::{Duration, SystemTime},
@@ -255,6 +256,7 @@ pub fn update_windows(windows: &mut Vec<FileChooserWin>, cfg: &mut crate::Config
                                         }
                                         if meta.is_file() {
                                             ui.label("Regular file");
+                                            ui.label(human_bytes::human_bytes(meta.size() as f64));
                                         }
                                         if meta.is_dir() {
                                             ui.label("Directory");
