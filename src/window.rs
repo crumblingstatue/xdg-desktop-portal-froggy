@@ -258,7 +258,12 @@ pub fn update_windows(windows: &mut Vec<FileChooserWin>, cfg: &mut crate::Config
                                             ui.strong(file_name.to_string_lossy());
                                         }
                                         if meta.is_file() {
-                                            ui.label(&info.mime_string);
+                                            ui.horizontal(|ui| {
+                                                ui.label(&info.mime_string);
+                                                if ui.button("Open").clicked() {
+                                                    open(&info.for_path);
+                                                }
+                                            });
                                             ui.label(human_bytes::human_bytes(meta.size() as f64));
                                         }
                                         if meta.is_dir() {
@@ -378,4 +383,8 @@ fn mime_of_path(path: &Path) -> String {
         }
         Err(e) => format!("Error: {e}"),
     }
+}
+
+fn open(path: &Path) {
+    let _ = Command::new("xdg-open").arg(path).status();
 }
