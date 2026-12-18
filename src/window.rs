@@ -293,6 +293,16 @@ pub fn update_windows(windows: &mut Vec<FileChooserWin>, cfg: &mut crate::Config
                             }
                         }
                         ui.separator();
+                        if ui.button("Open directory in terminal").clicked() {
+                            let dir_path = if en.is_dir() {
+                                Some(en.as_path())
+                            } else {
+                                en.as_path().parent()
+                            };
+                            if let Some(path) = dir_path {
+                                open_dir_in_term(path);
+                            }
+                        }
                     }
                     ui.text_edit_multiline(&mut win.paths_string);
                     if ui.button("Open absolute paths").clicked() {
@@ -387,4 +397,15 @@ fn mime_of_path(path: &Path) -> String {
 
 fn open(path: &Path) {
     let _ = Command::new("xdg-open").arg(path).status();
+}
+
+fn open_dir_in_term(path: &Path) {
+    if let Some(term) = std::env::var_os("TERMINAL") {
+        let result = Command::new(term).current_dir(path).spawn();
+        if let Err(e) = result {
+            eprintln!("Failed to spawn terminal: {e}");
+        }
+    } else {
+        eprintln!("TERMINAL not set");
+    }
 }
